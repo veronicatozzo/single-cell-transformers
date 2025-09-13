@@ -25,11 +25,12 @@ In the folder </misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformer
     
 Notes: The train/test splits should be created at this level and saved in a column called 'split' in the index file. The internal logic does not handle them directly. </span>. All covariates need to exist in the index_file and they need to be numerical (e.g., you might need to transform the sex column). 
     
-2) <h5_files> should contain the formatted h5 files ready to be fed into the models for prediction. This file can be constructed using a specific file within <index_file_subsets> and the script <1_create_dataset.py>
+2) `h5_files` should contain the formatted h5 files ready to be fed into the models for prediction. This file can be constructed using a specific file within `index_file_subsets` and the script `1_create_dataset.py`
     
     
 Code example to create a dataset 
-``` /misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 1_create_dataset.py \
+```
+    python3 1_create_dataset.py \
         --id_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/index_file_subsets/test.csv \
         --inputs rbc,plt \
         --outputs HCT \
@@ -40,7 +41,8 @@ Code example to create a dataset
      
     
 Code example to create an augmented dataset 
-``` /misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 1_create_dataset.py \
+```
+    python3 1_create_dataset.py \
         --id_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/index_file_subsets/test.csv \
         --inputs rbc,plt \
         --outputs HCT \
