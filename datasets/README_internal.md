@@ -12,12 +12,16 @@ The raw CBC data is in a tree nested structure, at the path `misc/vlgscratch5/Ra
        - BASOS  
           filenames `<id>_<dateofmasurement>_BASOS_WBC.npy`
        - PEROX
+       
           filenames `<id>_<dateofmasurement>_PEROX_WBC.npy`
        - PLT
+       
           filenames `<id>_<dateofmasurement>_PLT.npy`
        - RBC
+       
           filenames `<id>_<dateofmasurement>_RBC.npy`
        - RETIC
+       
           filenames `<id>_<dateofmasurement>_RETICS.npy`
 
 In the folder `/misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/` there are two subfolders in addition to the index file: 
