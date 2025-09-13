@@ -6,17 +6,18 @@ that contains all the available ~3M CBC measurements together with the id of the
    
     
 The raw CBC data is in a tree nested structure, at the path `misc/vlgscratch5/RanganathGroup/lily/blood_dist/data_large/data`, it is structures as 
- -- `<year>.<month>`
-    -- `<month>.<day>.<year>.<numer>`
-       -- BASOS  
+
+- `<year>.<month>`
+    - `<month>.<day>.<year>.<numer>`
+       - BASOS  
           filenames `<id>_<dateofmasurement>_BASOS_WBC.npy`
-       -- PEROX
+       - PEROX
           filenames `<id>_<dateofmasurement>_PEROX_WBC.npy`
-       -- PLT
+       - PLT
           filenames `<id>_<dateofmasurement>_PLT.npy`
-       -- RBC
+       - RBC
           filenames `<id>_<dateofmasurement>_RBC.npy`
-       -- RETIC
+       - RETIC
           filenames `<id>_<dateofmasurement>_RETICS.npy`
 
 In the folder `/misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/` there are two subfolders in addition to the index file: 
