@@ -1,11 +1,11 @@
+import os
+
 import numpy as np
 import scipy as sp
 import h5py 
 
 from torch.utils.data import DataLoader
-from collections import defaultdict
-
-
+from datasets.single_cell_dataset import SingleCellDataset
 
 def get_cbc_single_cell_data(index_file, person_id, input_type):
     try:
@@ -23,7 +23,8 @@ def get_cbc_single_cell_data(index_file, person_id, input_type):
                          f"{index_file[index_file['file_id']==person_id]['folder'].iloc[0]}")
         
         
-def save_h5_file(data_path, train_data, val_data, test_data, with_covariates):
+def save_h5_file(data_path, index_file_name, train_data, val_data, test_data, 
+                 outputs, inputs, with_covariates, input_scalers, task):
     train_generator = DataLoader(train_data, batch_size=64, shuffle=False,
                                 num_workers=8, pin_memory=True, drop_last=False)
     val_generator = DataLoader(val_data,batch_size=64,shuffle=False,
@@ -31,7 +32,14 @@ def save_h5_file(data_path, train_data, val_data, test_data, with_covariates):
     test_generator = DataLoader(test_data,batch_size=64,shuffle=False,
                                 num_workers=8,pin_memory=True,drop_last=False)
     with h5py.File(data_path, 'a') as hf:
-        dataset = defaultdict(list)
+        hf.attrs['output'] = outputs
+        hf.attrs['inputs'] = inputs
+        hf.attrs['covariates'] = with_covariates
+        hf.attrs['index_file'] = index_file_name
+        hf.attrs['classification'] = task
+        for i in inputs:
+            hf.attrs[f'{i}_train_mean'] = input_scalers[i][1]
+            hf.attrs[f'{i}_train_scale'] = input_scalers[i][2]
         for split, generator in zip(["train", "val", "test"], [train_generator, val_generator, test_generator]):
             initialized = False
             for inputs in generator:
@@ -67,7 +75,14 @@ def load_h5_dataset(h5_data_path):
         train_data = SingleCellDataset(h5_data_path, split="train")
         val_data = SingleCellDataset(h5_data_path, split="val")
         test_data = SingleCellDataset(h5_data_path, split="test")
-        return train_data, val_data, test_data
+        with h5py.File(h5_data_path,'r') as f:
+            attributes = dict(f.attrs.items())
+            _, n_dist, n_cells, n_dim = np.array(f['train_data']).shape
+            attributes['n_outputs'] = len(np.unique(y_tr)) if attributes['classification'] else 1
+            attributes['n_dist'] = n_dist
+            attributes['n_cells'] = n_cells
+            attributes['n_dim'] = n_dim
+        return train_data, val_data, test_data, attributes
     else:
         raise ValueError(f"The file {h5_data_path} does not exists."+
                          "Please specify a different file or run "+
@@ -120,5 +135,54 @@ def augment_with_random_selection(xs, input_types):
     new_xs = []
     for x, i, n_e in  zip(xs, input_types, n_ellipsoids):
         new_xs.append(augment(x, i, n_e))
-    return new_xs   
+    return new_xs  
+
+
+
+TASK_TYPE_DICT = {
+    "HCT": "regression",
+    "WBC": "regression",
+    "Gestational_age": "regression",
+    "Date_to_delivery": "regression",
+    "Anemia": "classification",
+    "Pregnancy": "classification",
+    "Preterm": "classification",
+    "First_vs_third_trimester": "classification",
+    "Trimester": "classification",
+    "Thalassemia": "classification",
+    "Diagnosed_gestational_diabetes": "classification",
+    "Time_to_delivery": "regression",
+    "Pregnant": "classification",
+    "Cancer":"classification",
+    "Cancer_6months":"classification",
+    "Preeclampsia":"classification",
+    "Anemia": "classification",
+    "Hypothyroidism": "classification",
+    "Diarrhea": "classification",
+    "Atrial_fibrillation": "classification",
+    "Cardiac_dysrhythmia": "classification",
+    "Benign_neoplasm_colon": "classification",
+    "Infection": "classification",
+    "More_than_one": "classification",
+    "RBCCount": "regression",
+    "HGB": "regression",
+    "PLTCount": "regression",
+    "UTI": "classification",
+    "BMI": "regression",
+    "TSH": "regression",
+    "BMIc": "classification",
+    "TSHc": "classification",
+    "UTIc": "classification",
+    "HCTfs": "regression",
+    "WBCfs": "regression",
+    "RBCCountfs": "regression",
+    "HGBfs": "regression",
+    "PLTCountfs": "regression",
+}
+
+def register_task(outputs):
+    task_type = [TASK_TYPE_DICT[output] for output in outputs]
+    if len(np.unique(task_type)) > 1:
+        return NotImplementedError("Currently do not support multi-task with mixed classification/regression.")
+    return task_type[0] == "classification"
     

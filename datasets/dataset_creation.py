@@ -6,7 +6,7 @@ import h5py
 
 from datasets.utils import (get_cbc_single_cell_data, save_h5_file,
                                augment_with_random_selection,
-                           mahalanobis)
+                           mahalanobis, register_task)
 from datasets.set_standard_scaler import fit_standard_scaler
 
 
@@ -35,7 +35,7 @@ class DatasetCreator(Dataset):
                                                 patient_file_id, 
                                                 input_type.lower())
             x = np.load(filename)
-            x = self.input_scalers[input_type].transform([x])[0]
+            x = self.input_scalers[input_type][0].transform([x])[0]
             xs.append(x)
         if augmented:
             xs = augment_with_random_selection(xs, self.inputs)
@@ -79,7 +79,7 @@ class DatasetCreator(Dataset):
         return len(self.id_file)+len(self.id_file)*self.augment #each sample will be augmented a number of time plus the original
 
 
-def create_h5_dataset(h5_data_path, index_file, inputs, outputs, 
+def create_h5_dataset(h5_data_path, index_file, index_file_name, inputs, outputs, 
                       cells_size, covariates=[],
                       augment_random_selection=0, overwrite=False):
     """ 
@@ -95,8 +95,11 @@ def create_h5_dataset(h5_data_path, index_file, inputs, outputs,
                                 with random ellipsoids. Typically uses when training the explainer model 
     """
     
+    task = register_task(outputs)
     ## if h5 dataset does not exist it creates it based on the index file 
     if not os.path.exists(h5_data_path) or overwrite:
+        if os.path.exists(h5_data_path):
+            os.remove(h5_data_path)
         input_scalers = fit_standard_scaler(index_file[index_file["split"]=="train"], inputs) 
         
         #TODO: add saving input_scalers in case this needs to be tested out of sample
@@ -112,50 +115,12 @@ def create_h5_dataset(h5_data_path, index_file, inputs, outputs,
                                            inputs, outputs, cells_size, 
                                             input_scalers, covariates=covariates,
                                            augment=augment_random_selection)
-        save_h5_file(h5_data_path, train_data, val_data, test_data, covariates)
+        save_h5_file(h5_data_path, index_file_name, train_data, val_data, test_data, 
+                     outputs, inputs, covariates, input_scalers, task)
     else:
         print(f'File {h5_data_path} already exists. If you want to overwrite please specify'+
               ' overwrite=True')
     return
 
-    
-def augment(x, input_type, n_ellipsoids):
-    ixs = np.zeros(x.shape[0]).astype(bool)
-    for j in range(n_ellipsoids):
-        if input_type == 'perox':
-            means = np.array([np.random.uniform(np.quantile(x[:, 0], 0.025), np.quantile(x[:, 0], 0.975)),
-                          np.random.uniform(np.quantile(x[:, 1], 0.025), np.quantile(x[:, 1], 0.975))])
-            std1 = np.random.uniform(0.5, 0.8)
-            std2 = np.random.uniform(0.5, 0.8)
-            c = np.random.uniform(0, 0.5)
-        else:
-            means = np.array([np.random.uniform(np.quantile(x[:, 0], 0.025), np.quantile(x[:, 0], 0.975)),
-                      np.random.uniform(np.quantile(x[:, 1], 0.025), np.quantile(x[:, 1], 0.975))])
-            std1 = np.random.uniform(1, 2)
-            std2 = np.random.uniform(1, 2)
-            c = np.random.uniform(0, 1)
-        cov = np.array([[std1, c], [c, std2]])
-
-        dist = mahalanobis(x, means, cov)
-        dist = (dist<1).astype(int)
-        ixs = ixs.astype(bool) | dist.astype(bool) 
-    x = x[ixs, :]
-    return x
-    
-def augment_with_random_selection(xs, input_types):
-    def random_list_sum_to_n(m, n):
-        arr = [0] * m;
-        for i in range(n) :
-            arr[np.random.randint(n) % m] += 1;
-        return arr
-    
-    n_ellipsoids = random_list_sum_to_n(len(input_types), 5)
-    new_xs = []
-    for x, i, n_e in  zip(xs, input_types, n_ellipsoids):
-        new_xs.append(augment(x, i, n_e))
-#     processes_pool = multiprocessing.Pool(1)
-#     xs = processes_pool.starmap(augment, zip(xs, input_types, n_ellipsoids))
-    return new_xs   
-    
 
 

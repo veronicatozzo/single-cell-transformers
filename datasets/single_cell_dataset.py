@@ -20,7 +20,7 @@ class SingleCellDataset(Dataset):
                 self._cov = None
             self.cells_size = self._data.shape[2]
             self.len = self._data.shape[0]
-        self.perm = self.rand.permutation(cells_size)
+        self.perm = self.rand.permutation(self.cells_size)
 
     def __getitem__(self, index):
         perm = self.perm
@@ -34,10 +34,12 @@ class SingleCellDataset(Dataset):
             lengths = self._lengths[index]
         
         if not self._cov is None:
+            print('here')
             aux = self._cov[index]
             return_tuple= (x[:, perm, :], y, lengths, aux)
         else:
-            return_tuple =(x[:, perm, :], y+addition, lengths)
+            print((x[:, perm, :].shape, y.shape, lengths.shape))
+            return_tuple =(x[:, perm, :], y, lengths)
         
     def __len__(self):
         return self.len

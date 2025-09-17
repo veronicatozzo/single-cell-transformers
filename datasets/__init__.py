@@ -1,4 +1,3 @@
 from .utils import get_cbc_single_cell_data
 from .set_standard_scaler import fit_standard_scaler
 from .dataset_creation import create_h5_dataset
-from .single_cell_dataset import SingleCellDataset

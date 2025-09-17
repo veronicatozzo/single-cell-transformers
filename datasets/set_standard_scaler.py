@@ -189,6 +189,6 @@ def fit_standard_scaler(index_file, inputs):
         ss = SetStandardScaler(stream=True)
         ss.fit([get_cbc_single_cell_data(index_file, i, input_type)
                 for i in index_file["file_id"]])
-        input_scalers[input_type] = ss
+        input_scalers[input_type] = [ss, ss.mean_, ss.scale_]
     return input_scalers
 

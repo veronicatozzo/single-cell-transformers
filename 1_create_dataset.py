@@ -64,7 +64,7 @@ if __name__ == "__main__":
         raise ValueError(f"Passed index file {id_file} does not exist.")
        
     
-    create_h5_dataset(data_path, df, inputs, outputs, 
+    create_h5_dataset(data_path, df,args.id_file, inputs, outputs, 
                       args.cells_size, covariates=covariates,
                       augment_random_selection=args.augment, overwrite=args.overwrite)
 
