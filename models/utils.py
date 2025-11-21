@@ -66,8 +66,13 @@ def aggregation(x, lengths, input_shape, device, type='mean'):
 
 class MySequential(nn.Sequential):
     def forward(self, *inputs):
+        print(inputs)
+        print(inputs[0].shape)
+        print(inputs[1].shape)
+        print(type(inputs))
         for module in self._modules.values():
             if type(inputs) == tuple:
+                print('sono qui')
                 inputs = module(*inputs)
             else:
                 inputs = module(inputs)

@@ -24,7 +24,7 @@ def get_cbc_single_cell_data(index_file, person_id, input_type):
         
         
 def save_h5_file(data_path, index_file_name, train_data, val_data, test_data, 
-                 outputs, inputs, with_covariates, input_scalers, task):
+                 outputs, inputs, with_covariates, input_scalers, task, augment):
     train_generator = DataLoader(train_data, batch_size=64, shuffle=False,
                                 num_workers=8, pin_memory=True, drop_last=False)
     val_generator = DataLoader(val_data,batch_size=64,shuffle=False,
@@ -37,6 +37,7 @@ def save_h5_file(data_path, index_file_name, train_data, val_data, test_data,
         hf.attrs['covariates'] = with_covariates
         hf.attrs['index_file'] = index_file_name
         hf.attrs['classification'] = task
+        hf.attrs['augmented'] = augment
         for i in inputs:
             hf.attrs[f'{i}_train_mean'] = input_scalers[i][1]
             hf.attrs[f'{i}_train_scale'] = input_scalers[i][2]

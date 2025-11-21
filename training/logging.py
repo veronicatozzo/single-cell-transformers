@@ -18,15 +18,17 @@ def log_training_results(log, split, loss, acc, step, best=False):
 
 def log_evaluation_results(log, split, loss, acc):
     if log=='wandb':
-        wandb.run.summary[f"best_{split}_loss"] = loss
-        wandb.run.summary[f"best_{split}_acc"] = acc
-        wandb.log({"roc" : wandb.plot.roc_curve(y.cpu().detach().numpy(), 
-                                                    preds.cpu().detach().numpy(), 
-                                                    labels=None, classes_to_plot=None)})
-        wandb.log({"pr" : wandb.plots.precision_recall(y.cpu().detach().numpy(), 
-                                                           preds.cpu().detach().numpy(), 
-                                                           labels=None, classes_to_plot=None)})
+        wandb.log[f"EVAL_best_{split}_loss"] = loss
+        wandb.log[f"EVAL_best_{split}_accuracy"] = acc
+#         wandb.log({"roc" : wandb.plot.roc_curve(y.cpu().detach().numpy(), 
+#                                                     preds.cpu().detach().numpy(), 
+#                                                     labels=None, classes_to_plot=None)})
+#         wandb.log({"pr" : wandb.plots.precision_recall(y.cpu().detach().numpy(), 
+#                                                            preds.cpu().detach().numpy(), 
+#                                                            labels=None, classes_to_plot=None)})
 
-def get_log_id(log):
-    if log=='wandb':
-        return wandb.run.id
+def get_log_id(args):
+    if args.log == 'wandb':
+        return 'wandb$'+str(wandb.run.project)+'$'+str(wandb.run.id)
+    else:
+        return 'nolog'

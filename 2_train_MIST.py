@@ -60,21 +60,13 @@ if __name__ == "__main__":
                         
     g = torch.Generator()
     g.manual_seed(0)
-    log_id = initialize_logs(args)
+    initialize_logs(args)
+    log_id = get_log_id(args)
     
     # Load dataset....
     # ---------------------------------------------------------
     # default batch size is 64 
     train, val, test, data_attributes = load_h5_dataset(args.h5_file)
-    train_loader = get_data_loader(train, seed_worker,
-                                   batch_size=64, #could be passed as argument 
-                                   generator=g, shuffle=True)
-    val_loader = get_data_loader(val, seed_worker,
-                                 batch_size=64, #could be passed as argument 
-                                 generator=g, shuffle=True)
-    test_loader = get_data_loader(test, seed_worker,
-                                  batch_size=64, #could be passed as argument 
-                                  generator=g, shuffle=True)
     
     # Declare model....
     # ---------------------------------------------------------
@@ -87,9 +79,14 @@ if __name__ == "__main__":
                  additional_covariates=len(data_attributes['covariates']))
     
     results_name = (f"{data_attributes['output'][0]}_"
-                    f"{','.join(data_attributes['inputs'])}_"
+                    f"{'$'.join(data_attributes['inputs'])}_"
                     f"{'$'.join(data_attributes['covariates'])}_"
                     f"{log_id}")
+    
+    # an augmented dataset was passed in input, this is an explainer model
+    if data_attributes['augmented']>0:
+        results_name+='_explainer' 
+        
     print(args.results_filepath)
     os.makedirs(os.path.dirname(args.results_filepath), 
                exist_ok=True)
@@ -104,7 +101,17 @@ if __name__ == "__main__":
     if not args.evaluate_only:
         checkpoints_folder = os.path.join(output_path, 'checkpoints')
         os.makedirs(checkpoints_folder, exist_ok=True)
-
+        
+        train_loader = get_data_loader(train, seed_worker,
+                                   batch_size=64, #could be passed as argument 
+                                   generator=g, shuffle=True)
+        val_loader = get_data_loader(val, seed_worker,
+                                 batch_size=64, #could be passed as argument 
+                                 generator=g, shuffle=True)
+        test_loader = get_data_loader(test, seed_worker,
+                                  batch_size=64, #could be passed as argument 
+                                  generator=g, shuffle=True)
+    
         # checks weather to load model weights from pretrained model
         if args.transfer_learning:
             assert args.model_file is not None, (
@@ -131,6 +138,7 @@ if __name__ == "__main__":
                         "--model_file parameters needs to be specified"
                 )
         model.load_state_dict(torch.load(args.model_file))
+    
     model.eval()
     splits_to_evaluate = get_splits_to_evaluate(args.evaluate, args.evaluate_only)
     evaluate_MIST(model, train, val, test, 

@@ -145,7 +145,7 @@ class ShapleySampler(nn.Module):
 
     def forward(self, batch_size):
         '''
-        Generate sample.
+        Generate sample.s
         Returns a subset mask, a binary tensor of shape [batch_size, num_players].
 
         Args:

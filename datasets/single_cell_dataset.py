@@ -77,7 +77,6 @@ class SingleCellDataset(Dataset):
             lengths = np.array([self.cells_size]*n_dists)
         else:
             lengths = self._lengths[index]            
-            
         if self._cov is not None:
             aux = self._cov[index]
             return_tuple= (x[:, perm, :], y, lengths, aux)

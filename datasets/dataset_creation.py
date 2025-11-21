@@ -116,7 +116,7 @@ def create_h5_dataset(h5_data_path, index_file, index_file_name, inputs, outputs
                                             input_scalers, covariates=covariates,
                                            augment=augment_random_selection)
         save_h5_file(h5_data_path, index_file_name, train_data, val_data, test_data, 
-                     outputs, inputs, covariates, input_scalers, task)
+                     outputs, inputs, covariates, input_scalers, task, augment_random_selection)
     else:
         print(f'File {h5_data_path} already exists. If you want to overwrite please specify'+
               ' overwrite=True')

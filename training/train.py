@@ -9,22 +9,28 @@ from training.fastshap_utils import fastshap_epoch
 from training.evaluation import evaluate
 from training.logging import * 
 
+
+epoch_type = {
+    'MIST': mist_epoch, 
+    'FASTSHAP': fastshap_epoch
+}
+
+
 def train_model(model, train_generator, val_generator,
                 data_attributes, model_type='MIST', 
                 log=False, n_epochs=30,learning_rate=.0001, 
-                output_path=None):
-    print(output_path)
+                output_path=None, **kwargs):
     # initializations 
     optimizer = torch.optim.Adam(model.parameters(),lr=learning_rate)
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     dtype = torch.cuda.FloatTensor if torch.cuda.is_available() else torch.FloatTensor
     criterion = torch.nn.CrossEntropyLoss(reduction="none") if data_attributes['classification'] else torch.nn.MSELoss(reduction="none") 
-    epoch = mist_epoch if model_type=='MIST' else fastshap_epoch
+    epoch = epoch_type[model_type]
     
     
     step,best_val_loss, num_correct,total,train_loss_sum, = 0, None, 0, 0, 0
     alternative_loss_sum = 0
-    old_filename = ''
+    best_performing_model = ''
     
     model = model.to(device)
     optimizer.zero_grad()
@@ -36,7 +42,8 @@ def train_model(model, train_generator, val_generator,
                                                                data_attributes['n_outputs'],
                                                                data_attributes['classification'], 
                                                                dtype, device,
-                                                               data_attributes['covariates'])
+                                                               data_attributes['covariates'],
+                                                               **kwargs)
             
             loss = loss_elements.mean()
             
@@ -67,7 +74,7 @@ def train_model(model, train_generator, val_generator,
                 
                 val_loss, val_acc, val_alternative_loss, _ = evaluate(model, val_generator, dtype, 
                                              device, data_attributes['classification'], criterion, 
-                                             data_attributes['n_outputs'], epoch,
+                                             data_attributes['n_outputs'], epoch_n,
                                              data_attributes['covariates'])
 
                 log_training_results(log, 'train', train_loss, train_acc, step)
@@ -81,28 +88,18 @@ def train_model(model, train_generator, val_generator,
                     # Save best version of the model based on val performance
                     filename = os.path.join(output_path, f"{step}.pt")
                     torch.save(model.state_dict(), filename)
-                    if os.path.exists(old_filename):
-                        os.remove(old_filename)
-                    old_filename = os.path.join(output_path, f"{step}.pt") # for future removal
+                    if os.path.exists(best_performing_model):
+                        os.remove(best_performing_model)
+                    best_performing_model = filename # for future removal or final upload
 
 
-                print(f"Epoch: {epoch}, step: {step}, train loss: {train_loss},  "+
+                print(f"Epoch: {epoch_n}, step: {step}, train loss: {train_loss},  "+
                             f"train accuracy: {train_acc}, "+
                             f"val loss: {val_loss},  val acc: {val_acc}")
             
-    if use_wandb:
-        filename =  f"results/clinical/{str(wandb.run.id)}.pt"
-         # load the best model
-        fnames = glob.glob(f"results/clinical/checkpoints/{str(wandb.run.id)}_*.pt")
-        checkpoints = [int(fname.rsplit("_", 1)[1].split(".pt")[0]) for fname in fnames]
-        best_checkpoint = max(checkpoints)
-        fname = f"results/clinical/checkpoints/{str(wandb.run.id)}_{best_checkpoint}.pt"
-        model.load_state_dict(torch.load(fname))
-    else:
-        filename = f"results/clinical/test_model.pt"
-    torch.save(model.state_dict(), filename)
+    # Load best performing model
+    model.load_state_dict(torch.load(best_performing_model))
 
-   
     return model 
 
 
