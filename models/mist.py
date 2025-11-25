@@ -28,8 +28,8 @@ class MAB(nn.Module):
     def forward(self, Q, K, lengths=None, mask=[]):
         _input = Q
         if self.normalizeQ:
-            Q = Q if getattr(self, 'normQ', None) is None else self.normQ(Q, lengths)
-        K = K if getattr(self, 'normK', None) is None else self.normK(K, lengths)
+            Q = Q if getattr(self, 'normQ', None) is None else self.normQ(Q, lengths)[0]
+        K = K if getattr(self, 'normK', None) is None else self.normK(K, lengths)[0]
         Q = self.fc_q(Q)
         if "Q" in mask:
             Q = mask_matrix(Q, lengths)

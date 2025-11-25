@@ -28,6 +28,7 @@ def train_model(model, train_generator, val_generator,
     criterion = torch.nn.CrossEntropyLoss(reduction="none") if data_attributes['classification'] else torch.nn.MSELoss(reduction="none") 
     epoch = epoch_type[model_type]
     
+    print(kwargs.get('value_function'))
     
     step,best_val_loss, num_correct,total,train_loss_sum, = 0, None, 0, 0, 0
     alternative_loss_sum = 0
@@ -38,7 +39,7 @@ def train_model(model, train_generator, val_generator,
     
     for epoch_n in range(n_epochs):
         for inputs in train_generator:
-            (preds, y, num_c, 
+             (preds, y, num_c, 
              loss_elements, alternative_loss_elements) = epoch(model, inputs, criterion, 
                                                                data_attributes['n_outputs'],
                                                                data_attributes['classification'], 
@@ -59,7 +60,6 @@ def train_model(model, train_generator, val_generator,
             total += len(y)
             num_correct += num_c
             train_loss_sum += loss_elements.sum().detach().cpu().numpy()
-            alternative_loss_sum += alternative_loss_elements.sum().detach().cpu().numpy()
             
             
             if step % (SAVE_PERIOD) == 0:
@@ -78,9 +78,10 @@ def train_model(model, train_generator, val_generator,
                 
                 with torch.no_grad():
                     val_loss, val_acc, val_alternative_loss, _ = evaluate(model, val_generator, dtype, 
-                                             device, data_attributes['classification'], criterion, 
-                                             data_attributes['n_outputs'], epoch,
-                                             data_attributes['covariates'])
+                                                     device, data_attributes['classification'], criterion, 
+                                                     data_attributes['n_outputs'], epoch,
+                                                     data_attributes['covariates'],
+                                                     **kwargs)
 
                 log_training_results(log, 'train', train_loss, train_acc, step)
                 log_training_results(log, 'val', val_loss, val_acc, step)

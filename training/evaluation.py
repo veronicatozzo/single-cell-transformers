@@ -9,29 +9,31 @@ from training.utils import get_data_loader
 
 def evaluate(model, generator, dtype, device, 
              classification, criterion, n_outputs, 
-             epoch, with_covariates):
+             epoch, with_covariates,**kwargs):
     
     loss_sum, acc, num_correct, total= 0, None, 0, 0
     alternative_loss_sum = 0
+    alternative_loss = None
     
     softmax = torch.nn.Softmax(dim=1)
     all_preds = []
     for inputs in generator:
         preds, y, num_c, loss_elements, alternative_loss_elements = epoch(model, inputs, criterion,
-                                                       n_outputs, classification,
-                                                       dtype, device,with_covariates)
+                                                                       n_outputs, classification,
+                                                                       dtype, device,with_covariates,
+                                                                         **kwargs)
         total += len(y)
         num_correct += num_c
         loss = loss_elements.sum()
         loss_sum += loss.detach().cpu().numpy()
-        alternative_loss_sum += alternative_loss_elements.sum().detach().cpu().numpy()
+        #alternative_loss_sum += alternative_loss_elements.sum().detach().cpu().numpy()
         if classification:
             all_preds.append(softmax(preds).detach().cpu().numpy())
         else:
             all_preds.append(preds.detach().cpu().numpy())
        
     loss = loss_sum/total
-    alternative_loss = alternative_loss_sum/total
+    #alternative_loss = alternative_loss_sum/total
     if classification:
         acc = num_correct/len(generator) # does len(generator) return the total number of samples?
     return loss, acc, alternative_loss, all_preds

@@ -33,7 +33,7 @@ class SetNorm(nn.LayerNorm):
         out = super().forward(x)
         # transform params
         out = F.linear(out, torch.diag_embed(self.weights), self.biases)
-        return out
+        return out, lengths
 
 
 class LayerNormL(nn.LayerNorm):

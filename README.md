@@ -62,8 +62,7 @@ Use the same commands as for training MIST but passing the augmented dataset use
 
 ### 5. Run Single-cell FastSHAP 
 ```
-/misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 3_train_SingleCellFastSHAP.py
---h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full.h5          --evaluate_only          --model_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/model_weights/MISTexplainer_HCT_split0_2fiuwtbo.pt           --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
+/misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 3_train_SingleCellFastSHAP.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full.h5                --explainer_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/models/model_weights/MIST_HCT_split0_2fiuwtbo.pt  --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
 ```
 ### 6. Visualize interpretability maps 
 

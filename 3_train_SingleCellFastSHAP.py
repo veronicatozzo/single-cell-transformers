@@ -53,8 +53,9 @@ if __name__ == "__main__":
                             " with --h5_file."
                     )                    
                         
+    SEED=0
     g = torch.Generator()
-    g.manual_seed(0)
+    g.manual_seed(SEED)
     initialize_logs(args)
     log_id = get_log_id(args)
     
@@ -65,7 +66,15 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     # default batch size is 64 
     train, val, test, data_attributes = load_h5_dataset(args.h5_file)
-    
+    train_loader = get_data_loader(train, seed_worker,
+                               batch_size=64, #could be passed as argument 
+                               generator=g, shuffle=True)
+    val_loader = get_data_loader(val, seed_worker,
+                             batch_size=64, #could be passed as argument 
+                             generator=g, shuffle=False)
+    test_loader = get_data_loader(test, seed_worker,
+                              batch_size=64, #could be passed as argument 
+                              generator=g, shuffle=False)
     if not data_attributes['classification'] and args.value_function in ['KL', 'KL_paired']:
         warnings.warn("KL and KL_paired value functions are not recommended in regression tasks", UserWarning)
     
@@ -74,7 +83,7 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     # Both explainer and FastSHAP assume default 2 encoding layers,
     # 128 hidden units and setnorm. Explainer has 3 decoding layers
-         
+    torch.manual_seed(SEED)     
     explainer = MIST(n_inputs=data_attributes['n_dim'], 
                  n_outputs=data_attributes['n_outputs'],
                  n_dist=data_attributes['n_dist'],
@@ -90,10 +99,7 @@ if __name__ == "__main__":
                                       n_cells=data_attributes['n_cells'],
                                       explainer=explainer)
     
-    results_name = (f"{data_attributes['output'][0]}_"
-                    f"{'$'.join(data_attributes['inputs'])}_"
-                    f"{'$'.join(data_attributes['covariates'])}_"
-                    f"{log_id}_SHAP")
+    results_name = args.h5_file.split('/')[-1].split('.')[0]+'_'+f"{log_id}_SHAP"
     
         
     print(args.results_filepath)
@@ -104,31 +110,12 @@ if __name__ == "__main__":
     os.makedirs(output_path, exist_ok=True)
         
                     
-    
+    print(args.value_function)
     # Train model and optionally load pretrained.......
     # ---------------------------------------------------------
     if not args.evaluate_only:
         checkpoints_folder = os.path.join(output_path, 'checkpoints')
         os.makedirs(checkpoints_folder, exist_ok=True)
-        
-        train_loader = get_data_loader(train, seed_worker,
-                                   batch_size=64, #could be passed as argument 
-                                   generator=g, shuffle=True)
-        val_loader = get_data_loader(val, seed_worker,
-                                     batch_size=64, #could be passed as argument 
-                                     generator=g, shuffle=True)
-        test_loader = get_data_loader(test, seed_worker,
-                                      batch_size=64, #could be passed as argument 
-                                      generator=g, shuffle=True)
-        
-        
-#         # checks weather to load model weights from pretrained model
-#         if args.transfer_learning:
-#             assert args.model_file is not None, (
-#                             "For --transfer_learning option the "
-#                             "--model_file parameter needs to be specified."
-#                     )
-#             model.load_state_dict(torch.load(args.model_file))
         
         model = train_model(sc_fastshap,
                           train_loader, val_loader, 
