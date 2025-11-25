@@ -22,7 +22,7 @@ def seed_worker(worker_id):
     
     
 def get_splits_to_evaluate(evaluate, evaluate_only):
-    to_check = evaluate_only if evaluate_only is not None else evaluate
+    to_check = evaluate_only if evaluate_only else evaluate
     splits = to_check.split(',')
     
     if 'all' in splits:

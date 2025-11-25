@@ -21,6 +21,7 @@ if __name__ == "__main__":
     
     parser.add_argument("--log", default="", type=str, 
                        help="specify which logger to use, if empty it does not log")  
+    
     parser.add_argument("--evaluate_only", default="", type=str, 
                        help=("skips training, it requires --model_file to be passed."
                             " It needs to specify on which splits, e.g., 'train,test' will evaluate"
@@ -58,8 +59,9 @@ if __name__ == "__main__":
                             " with --h5_file."
                     )                    
                         
+    SEED=0
     g = torch.Generator()
-    g.manual_seed(0)
+    g.manual_seed(SEED)
     initialize_logs(args)
     log_id = get_log_id(args)
     
@@ -67,21 +69,26 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     # default batch size is 64 
     train, val, test, data_attributes = load_h5_dataset(args.h5_file)
-    
+    train_loader = get_data_loader(train, seed_worker,
+                               batch_size=64, #could be passed as argument 
+                               generator=g, shuffle=True)
+    val_loader = get_data_loader(val, seed_worker,
+                             batch_size=64, #could be passed as argument 
+                             generator=g, shuffle=False)
+    test_loader = get_data_loader(test, seed_worker,
+                              batch_size=64, #could be passed as argument 
+                              generator=g, shuffle=False)
     # Declare model....
     # ---------------------------------------------------------
     # default 2 encoding layers, 3 decoding layers, 
     #            128 hidden units and setnorm 
+    torch.manual_seed(SEED)
     model = MIST(n_inputs=data_attributes['n_dim'], 
                  n_outputs=data_attributes['n_outputs'],
                  n_dist=data_attributes['n_dist'],
                  n_cells=data_attributes['n_cells'],
                  additional_covariates=len(data_attributes['covariates']))
-    
-    results_name = (f"{data_attributes['output'][0]}_"
-                    f"{'$'.join(data_attributes['inputs'])}_"
-                    f"{'$'.join(data_attributes['covariates'])}_"
-                    f"{log_id}")
+    results_name = args.h5_file.split('/')[-1].split('.')[0]+'_'+f"{log_id}"
     
     # an augmented dataset was passed in input, this is an explainer model
     if data_attributes['augmented']>0:
@@ -102,16 +109,6 @@ if __name__ == "__main__":
         checkpoints_folder = os.path.join(output_path, 'checkpoints')
         os.makedirs(checkpoints_folder, exist_ok=True)
         
-        train_loader = get_data_loader(train, seed_worker,
-                                   batch_size=64, #could be passed as argument 
-                                   generator=g, shuffle=True)
-        val_loader = get_data_loader(val, seed_worker,
-                                 batch_size=64, #could be passed as argument 
-                                 generator=g, shuffle=True)
-        test_loader = get_data_loader(test, seed_worker,
-                                  batch_size=64, #could be passed as argument 
-                                  generator=g, shuffle=True)
-    
         # checks weather to load model weights from pretrained model
         if args.transfer_learning:
             assert args.model_file is not None, (
@@ -141,7 +138,7 @@ if __name__ == "__main__":
     
     model.eval()
     splits_to_evaluate = get_splits_to_evaluate(args.evaluate, args.evaluate_only)
-    evaluate_MIST(model, train, val, test, 
+    evaluate_MIST(model, train_loader, val_loader, test_loader, 
                   data_attributes,
                   args.log, 
                   splits_to_evaluate,

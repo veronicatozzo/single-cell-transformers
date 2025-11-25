@@ -15,6 +15,7 @@ epoch_type = {
     'FASTSHAP': fastshap_epoch
 }
 
+SAVE_PERIOD=200
 
 def train_model(model, train_generator, val_generator,
                 data_attributes, model_type='MIST', 
@@ -61,10 +62,12 @@ def train_model(model, train_generator, val_generator,
             alternative_loss_sum += alternative_loss_elements.sum().detach().cpu().numpy()
             
             
-            if step % (200) == 0:
+            if step % (SAVE_PERIOD) == 0:
+                model.eval()
+                
                 train_acc = np.nan
                 if data_attributes['classification']:
-                    train_acc = num_correct/(save_period)
+                    train_acc = num_correct/SAVE_PERIOD
                     num_correct = 0
                 train_loss = train_loss_sum/total
                 alternative_train_loss = alternative_loss_sum/total
@@ -72,9 +75,11 @@ def train_model(model, train_generator, val_generator,
                 alternative_loss_sum = 0
                 total = 0
                 
-                val_loss, val_acc, val_alternative_loss, _ = evaluate(model, val_generator, dtype, 
+                
+                with torch.no_grad():
+                    val_loss, val_acc, val_alternative_loss, _ = evaluate(model, val_generator, dtype, 
                                              device, data_attributes['classification'], criterion, 
-                                             data_attributes['n_outputs'], epoch_n,
+                                             data_attributes['n_outputs'], epoch,
                                              data_attributes['covariates'])
 
                 log_training_results(log, 'train', train_loss, train_acc, step)
@@ -84,18 +89,20 @@ def train_model(model, train_generator, val_generator,
                     best_val_loss = val_loss
                     
                     log_training_results(log, 'val', val_loss, val_acc, step, best=True)     
-                   
+                    log_training_results(log, 'train', train_loss, train_acc, step, best=True)     
+                    
                     # Save best version of the model based on val performance
                     filename = os.path.join(output_path, f"{step}.pt")
                     torch.save(model.state_dict(), filename)
                     if os.path.exists(best_performing_model):
                         os.remove(best_performing_model)
                     best_performing_model = filename # for future removal or final upload
-
+                   
 
                 print(f"Epoch: {epoch_n}, step: {step}, train loss: {train_loss},  "+
                             f"train accuracy: {train_acc}, "+
                             f"val loss: {val_loss},  val acc: {val_acc}")
+                model.train()
             
     # Load best performing model
     model.load_state_dict(torch.load(best_performing_model))
