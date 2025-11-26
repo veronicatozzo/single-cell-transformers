@@ -99,7 +99,7 @@ if __name__ == "__main__":
                                       n_cells=data_attributes['n_cells'],
                                       explainer=explainer)
     
-    results_name = args.h5_file.split('/')[-1].split('.')[0]+'_'+f"{log_id}_SHAP"
+    results_name = args.h5_file.split('/')[-1].split('.')[0]+'/SHAP/'+f"{log_id}"
     
         
     print(args.results_filepath)

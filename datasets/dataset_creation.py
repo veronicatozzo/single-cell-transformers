@@ -95,7 +95,10 @@ def create_h5_dataset(h5_data_path, index_file, index_file_name, inputs, outputs
                                 with random ellipsoids. Typically uses when training the explainer model 
     """
     
+    # TODO: have it as an input to the pipelne instead
     task = register_task(outputs)
+    
+    
     ## if h5 dataset does not exist it creates it based on the index file 
     if not os.path.exists(h5_data_path) or overwrite:
         if os.path.exists(h5_data_path):

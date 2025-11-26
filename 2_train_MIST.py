@@ -88,11 +88,13 @@ if __name__ == "__main__":
                  n_dist=data_attributes['n_dist'],
                  n_cells=data_attributes['n_cells'],
                  additional_covariates=len(data_attributes['covariates']))
-    results_name = args.h5_file.split('/')[-1].split('.')[0]+'_'+f"{log_id}"
+    results_name = args.h5_file.split('/')[-1].split('.')[0]
     
     # an augmented dataset was passed in input, this is an explainer model
     if data_attributes['augmented']>0:
-        results_name+='_explainer' 
+        results_name+='/MISTexplainer/' +f"{log_id}"
+    else:
+        results_name+='/MIST/'+f"{log_id}"
         
     print(args.results_filepath)
     os.makedirs(os.path.dirname(args.results_filepath), 

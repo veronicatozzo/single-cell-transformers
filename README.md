@@ -1,11 +1,13 @@
-# single-cell-transformers
-Transformer-based single-cell analysis and interpretability: MIST and Single cell FastSHAP
+# Single-cell-transformers
+Transformer-based single-cell analysis and interpretability: MIST and Single cell FastSHAP.
+
+If you use this code, please cite the paper: Transformer-based artificial intelligence on single-cell clinical data for homeostatic mechanism inference and rational biomarker discovery. Veronica Tozzo, Lily H. Zhang, Rajesh Ranganath, John M. Higgins. medRxiv 2025.03.24.25324556; doi: https://doi.org/10.1101/2025.03.24.25324556
 
 
 
-## Pipeline 
+# Pipeline 
 
-### 1. Create single-cell dataset from raw data 
+## 1. Create single-cell dataset from raw data 
  
 ```
     python3 1_create_dataset.py \
@@ -55,7 +57,7 @@ This will create a file `/home/h5_files/HCT_index_file_rbc,plt,perox,basos_5000_
 | **`classification`** | `bool`             | Whether the prediction task is classification (`True`) or regression (`False`).                                                  |
 
 
-### 2. Train MIST 
+## 2. Train MIST 
 
 ```
     python3 2_train_MIST.py \
@@ -85,7 +87,7 @@ If you have already trained a model and just want to evaluate, use the parameter
 /misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 2_train_MIST.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_RBCCount_full.h5          --evaluate_only train,val,test         --model_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/results/RBCCOunt_test/model_weights.pt   --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/
 
 
-### 3. Train Single-cell FastSHAP
+## 3. Train Single-cell FastSHAP
 To train Single-cell FastSHAP we need to train an additional MIST model that is trained to take in input subsets of cells and produce an output. 
 
 #### Create single-cell augmented dataset
@@ -113,9 +115,18 @@ Use the same commands as for training MIST but passing the augmented dataset use
     python3 3_train_SingleCellFastSHAP.py \
     --h5_file  <path/to/original/h5/file> \
     --explainer_file <path/to/explainer/file>
-    --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
+    --results_filepath <path/to/results/folder> \
+    --value_function CE
 ```
 /misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 3_train_SingleCellFastSHAP.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full.h5                --explainer_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/models/model_weights/MIST_HCT_split0_2fiuwtbo.pt  --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
 
-### 6. Visualize interpretability maps 
+## 4. Apply Single-cell FastSHAP
+```
+    python3 4_get_single_cell_SHAP.py \
+    --h5_file  <path/to/h5/file> \  #It is recommended to run this as a subselection as this will be a very storage honerous step
+    --model_file <path/to/single-cell FastSHAP/file>
+    --results_filepath <path/to/results/folder> 
+```
+/misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 4_get_single_cell_SHAP.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/deep_single_cell/deep_permutation_invariant/datasets/data/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full_low_medium_high_age,year,machine0,machine1,machine2_low_medium_high.h5                --model_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/models/model_weights/SCFastSHAP_HCT_split0_qniyn5sz.pt  --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/results
+## 5. Generate interpretability maps
 

@@ -18,7 +18,7 @@ def fastshap_predict(x, lengths, encoders):
     return out
 
 class SingleCell_FastSHAP(nn.Module):
-    def __init__(self, value_function, n_inputs=2, n_outputs=1, n_dist=4, n_enc_layers=2,
+    def __init__(self, value_function=None, n_inputs=2, n_outputs=1, n_dist=4, n_enc_layers=2,
                  dim_hidden=128, norm="set_norm", n_cells=1000, explainer=None,
                  threshold=None):
         super(SingleCell_FastSHAP, self).__init__()
@@ -36,9 +36,10 @@ class SingleCell_FastSHAP(nn.Module):
             self.encoders.append(MySequential(*layers))
         self.encoders = nn.ModuleList(self.encoders)
         self.explainer = explainer
-        for child in self.explainer.children():
-            for param in child.parameters():
-                param.requires_grad = False
+        if self.explainer is not None:
+            for child in self.explainer.children():
+                for param in child.parameters():
+                    param.requires_grad = False
         self.sampler = ShapleySampler(num_players=n_cells*n_dist)
         self.value_function = value_function
 

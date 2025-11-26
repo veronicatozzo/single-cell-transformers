@@ -39,7 +39,7 @@ def train_model(model, train_generator, val_generator,
     
     for epoch_n in range(n_epochs):
         for inputs in train_generator:
-             (preds, y, num_c, 
+            (preds, y, num_c, 
              loss_elements, alternative_loss_elements) = epoch(model, inputs, criterion, 
                                                                data_attributes['n_outputs'],
                                                                data_attributes['classification'], 
