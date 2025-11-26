@@ -18,9 +18,43 @@ Transformer-based single-cell analysis and interpretability: MIST and Single cel
 ```
 **NOTE:** This step might require some coding to change the logic in `DatasetCreator` in `dataset_creation.py` and related utility funtions. This is tailored to a specific filesystem structure and single-cell hematological data. Alternatively replace this step entirely with a new step that creates an h5 file with this structure.  
 
-TODO: structure of h5 
+Toy example: 
+    ```
+        python3 1_create_dataset.py \
+            --id_file  HCT_index_file.csv \
+            --inputs rbc,plt,perox,basos \
+            --outputs HCT \
+            --cells_size 5000 \
+            --covariates age,sex,PLTCount \
+            --h5_data_dir /home/h5_files
+    ```
+This will create a file `/home/h5_files/HCT_index_file_rbc,plt,perox,basos_5000_age,sex,PLTCount.h5`, the structure of the file is:
 
- 
+```
+├── train_data            # float32, (N_train, N_dist, N_cells, N_dim) → in toy example (N_train, 4, 5000, 2)
+├── train_label           # float32|int, (N_train,)
+├── train_covariates      # float32, (N_train, N_cov)  → in toy example (N_samples, 3)
+│
+├── val_data              # float32, (N_train, N_dist, N_cells, N_dim) → in toy example (N_val, 4, 5000, 2)
+├── val_label             # float32|int, (N_val,)
+├── val_covariates        # float32, (N_val, N_cov)     → in toy example (N_val, 3)
+│
+├── test_data             # float32, (N_test, N_dist, N_cells, N_dim) → in toy example (N_test, 4, 5000, 2)
+├── test_label            # float32|int, (N_test,)
+├── test_covariates       # float32, (N_test, N_cov)     → in toy example (N_test, 3)
+
+```
+
+| Attribute            | Type               | Description                                                                                                                      |
+| -------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **`output`**         | `list[str]`        | Target marker(s) being predicted.                                                                                                |
+| **`inputs`**         | `list[str]`        | Input feature groups used to construct each sample’s data vector. <br>In this dataset: `['rbc', 'plt', 'basos', 'perox']`.       |
+| **`covariates`**     | `list[str]`        | Ordered list of sample-level covariates used as auxiliary predictors: <br>`['age', 'sex', 'PLTCount']`. |
+| **`index_file`**     | `str`              | Path to the CSV file that defines train/val/test sample splits.                                                                  |
+| **`augmented`**      | `int` (`0` or `1`) | Whether data augmentation was applied (`0` = no augmentation).                                                                   |
+| **`classification`** | `bool`             | Whether the prediction task is classification (`True`) or regression (`False`).                                                  |
+
+
 ### 2. Train MIST 
 
 ```
@@ -36,13 +70,26 @@ By default, once the model it's trained, it evaluates on train and test, if you 
 
 The parameters --save_predictions also saved each predicted outcomes for the test split. 
 
-If you have already trained a model and just want to evaluate, use the parameter --evaluate_only, when this parameter is specified the --model_file parameter needs to be set with a path to model weights. 
 
 ##### Evaluate only
+If you have already trained a model and just want to evaluate, use the parameter --evaluate_only, when this parameter is specified the --model_file parameter needs to be set with a path to model weights. You can flag --save_predictions to save predicted outcomes. 
+
+```
+    python3 2_train_MIST.py \
+     --h5_file  <path/to/h5/file/generated/in/step/1> \
+     --results_filepath <path/to/results/folder> \
+     --evaluate_only train,val,test \
+     --model_file <path/to/model/weights> \
+     --log wandb # if you want to use a logger for your training 
+```
 /misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 2_train_MIST.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_RBCCount_full.h5          --evaluate_only train,val,test         --model_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/results/RBCCOunt_test/model_weights.pt   --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/
 
 
-### 3. Create single-cell augmented dataset
+### 3. Train Single-cell FastSHAP
+To train Single-cell FastSHAP we need to train an additional MIST model that is trained to take in input subsets of cells and produce an output. 
+
+#### Create single-cell augmented dataset
+First step is to create an augemented dataset with random selections of the distribution of cells 
 
 ```
     python3 1_create_dataset.py \
@@ -55,14 +102,20 @@ If you have already trained a model and just want to evaluate, use the parameter
         --augment 2 #note that 2 means that two random samples in addition to input distribution will be generated
 ```
 
-### 4. Train explainer model 
+
+#### Train explainer model 
 
 Use the same commands as for training MIST but passing the augmented dataset used at step 3. 
 
 
-### 5. Run Single-cell FastSHAP 
+#### Run Single-cell FastSHAP 
+```
+    python3 3_train_SingleCellFastSHAP.py \
+    --h5_file  <path/to/original/h5/file> \
+    --explainer_file <path/to/explainer/file>
+    --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
 ```
 /misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 3_train_SingleCellFastSHAP.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full.h5                --explainer_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/models/model_weights/MIST_HCT_split0_2fiuwtbo.pt  --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
-```
+
 ### 6. Visualize interpretability maps 
 
