@@ -76,13 +76,12 @@ def evaluate_MIST(model, train, val, test, data_attributes, log,
                                               for p in all_preds], axis=0)
                 df = pd.DataFrame([proba_preds, preds], columns=['proba_preds', 'preds'])
             else:
-                preds = np.concatenate([softmax(p).detach().cpu().numpy()
-                                              for p in all_preds], axis=0)
-                df = pd.DataFrame([preds], columns=['preds'])
-            df.to_csv(f'{output_file}/predictions.csv')
+                preds = np.concatenate(all_preds, axis=0)
+                df = pd.DataFrame(preds, columns=['preds'])
+            df.to_csv(f'{output_file}/predictions.csv', index=False)
     results = pd.DataFrame(results, index=['loss', 'acc'])
     print(results)
-    results.to_csv(f'{output_file}/results.csv')
+    results.to_csv(f'{output_file}/results.csv', index=False)
      
 
 
