@@ -80,7 +80,7 @@ class DatasetCreator(Dataset):
 
 
 def create_h5_dataset(h5_data_path, index_file, index_file_name, inputs, outputs, 
-                      cells_size, covariates=[],
+                      cells_size, task, covariates=[],
                       augment_random_selection=0, overwrite=False):
     """ 
     Arguments:
@@ -94,9 +94,6 @@ def create_h5_dataset(h5_data_path, index_file, index_file_name, inputs, outputs
     - augment_random_selection: int, if 0 it does not augment, it augement in every other case
                                 with random ellipsoids. Typically uses when training the explainer model 
     """
-    
-    # TODO: have it as an input to the pipelne instead
-    task = register_task(outputs)
     
     
     ## if h5 dataset does not exist it creates it based on the index file 

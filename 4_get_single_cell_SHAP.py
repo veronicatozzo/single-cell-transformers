@@ -13,7 +13,8 @@ from training.utils import (seed_worker,
 from training.fastshap_utils import generate_single_cell_SHAP
 
 if __name__ == "__main__":
-    
+
+    print(torch.__version__)    
     parser = argparse.ArgumentParser(description="MIST training")
 
     parser.add_argument("--h5_file", default="", type=str)
@@ -75,7 +76,7 @@ if __name__ == "__main__":
     model.load_state_dict(filtered, strict=True)
     model.eval()
         
-    results_name = args.h5_file.split('/')[-1].split('.')[0]+'/SHAP/single_cell_SHAP_values"
+    results_name = args.h5_file.split('/')[-1].split('.')[0]+'/SHAP/single_cell_SHAP_values'
         
     print(args.results_filepath)
     os.makedirs(os.path.dirname(args.results_filepath), 

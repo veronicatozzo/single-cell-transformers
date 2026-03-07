@@ -84,7 +84,6 @@ If you have already trained a model and just want to evaluate, use the parameter
      --model_file <path/to/model/weights> \
      --log wandb # if you want to use a logger for your training 
 ```
-/misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 2_train_MIST.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_RBCCount_full.h5          --evaluate_only train,val,test         --model_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/results/RBCCOunt_test/model_weights.pt   --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/
 
 
 ## 3. Train Single-cell FastSHAP
@@ -118,7 +117,6 @@ Use the same commands as for training MIST but passing the augmented dataset use
     --results_filepath <path/to/results/folder> \
     --value_function CE
 ```
-/misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 3_train_SingleCellFastSHAP.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/datasets/data/h5_files/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full.h5                --explainer_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/models/model_weights/MIST_HCT_split0_2fiuwtbo.pt  --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/ --value_function CE
 
 ## 4. Apply Single-cell FastSHAP
 ```
@@ -127,6 +125,7 @@ Use the same commands as for training MIST but passing the augmented dataset use
     --model_file <path/to/single-cell FastSHAP/file>
     --results_filepath <path/to/results/folder> 
 ```
-/misc/vlgscratch5/RanganathGroup/lily/miniconda3/envs/blood_matlab/sct_env/bin/python3 4_get_single_cell_SHAP.py --h5_file  /misc/vlgscratch5/RanganathGroup/veronica/deep_single_cell/deep_permutation_invariant/datasets/data/dataset_prediction_aggregated_marker_split_0_rbc,plt,basos,perox_HCT_full_low_medium_high_age,year,machine0,machine1,machine2_low_medium_high.h5                --model_file /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/models/model_weights/SCFastSHAP_HCT_split0_qniyn5sz.pt  --results_filepath /misc/vlgscratch5/RanganathGroup/veronica/single-cell-transformers/results
+
 ## 5. Generate interpretability maps
 
+See `5_plot_interpretability_maps.ipynb`

@@ -22,6 +22,9 @@ if __name__ == "__main__":
 
     parser.add_argument("--cells_size", default=1000, type=int)
     
+    parser.add_argument("--task", default='regression', type=str,
+                        help="prediction type, could be regression or classification")
+    
     parser.add_argument("--covariates", default="", type=str,
                         help="age,sex")
     
@@ -67,6 +70,6 @@ if __name__ == "__main__":
        
     
     create_h5_dataset(data_path, df,args.id_file, inputs, outputs, 
-                      args.cells_size, covariates=covariates,
+                      args.cells_size, task=args.task, covariates=covariates,
                       augment_random_selection=args.augment, overwrite=args.overwrite)
 
