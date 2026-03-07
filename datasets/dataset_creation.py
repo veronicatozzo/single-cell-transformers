@@ -6,7 +6,7 @@ import h5py
 
 from datasets.utils import (get_cbc_single_cell_data, save_h5_file,
                                augment_with_random_selection,
-                           mahalanobis, register_task)
+                           mahalanobis)
 from datasets.set_standard_scaler import fit_standard_scaler
 
 
