@@ -4,6 +4,9 @@ Transformer-based single-cell analysis and interpretability: MIST and Single cel
 If you use this code, please cite the paper: Transformer-based artificial intelligence on single-cell clinical data for homeostatic mechanism inference and rational biomarker discovery. Veronica Tozzo, Lily H. Zhang, Rajesh Ranganath, John M. Higgins. medRxiv 2025.03.24.25324556; doi: https://doi.org/10.1101/2025.03.24.25324556
 
 
+##Hardware and software environment
+This software was developed and tested on a HPC cluster using the following specifications: GPU 24GB VRAM; System RAM: 100GB; OS-Red Hat Enterprise Linux 9.7; KernelLinux x86_64; CUDA Version13.0;Python Version3.10+; see requirements.txt for dependencies. 
+
 
 # Pipeline 
 
