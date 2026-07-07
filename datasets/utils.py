@@ -79,7 +79,7 @@ def load_h5_dataset(h5_data_path):
         with h5py.File(h5_data_path,'r') as f:
             attributes = dict(f.attrs.items())
             _, n_dist, n_cells, n_dim = np.array(f['train_data']).shape
-            attributes['n_outputs'] = len(np.unique(f['train_labels'])) if attributes['classification'] else 1
+            attributes['n_outputs'] = len(np.unique(f['train_labels'])) if attributes['classification']=='classification' else 1
             attributes['n_dist'] = n_dist
             attributes['n_cells'] = n_cells
             attributes['n_dim'] = n_dim

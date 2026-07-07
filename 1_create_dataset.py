@@ -43,7 +43,7 @@ if __name__ == "__main__":
     data_path = os.path.join(args.h5_data_dir, 
                              os.path.basename(args.id_file).split(".")[0].split('/')[-1] + ".h5")
     
-    data_path = data_path[:-3] + f"_{args.inputs}.h5"
+    data_path = data_path[:-3] + f"_{args.inputs}_{args.outputs}.h5"
     
     # If not a basic datasets specify the addition
     if args.cells_size != 1000:

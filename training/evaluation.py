@@ -51,7 +51,7 @@ def evaluate_MIST(model, train, val, test, data_attributes, log,
     
     model = model.to(device)
     
-    criterion = torch.nn.CrossEntropyLoss(reduction="none") if data_attributes['classification'] else torch.nn.MSELoss(reduction="none") 
+    criterion = torch.nn.CrossEntropyLoss(reduction="none") if data_attributes['classification']=='classification' else torch.nn.MSELoss(reduction="none") 
 
     softmax = torch.nn.Softmax(dim=1)
     
@@ -61,7 +61,7 @@ def evaluate_MIST(model, train, val, test, data_attributes, log,
         if not splits_to_evaluate[name]:
             continue
         loss, acc, alternative_loss, all_preds = evaluate(model, data, dtype, device, 
-                                                         data_attributes['classification'],
+                                                         data_attributes['classification']=='classification',
                                                          criterion, data_attributes['n_outputs'], 
                                                          mist_epoch, 
                                                          with_covariates=data_attributes['covariates'])
@@ -69,7 +69,7 @@ def evaluate_MIST(model, train, val, test, data_attributes, log,
         results[name] = [loss, acc]
         log_evaluation_results(log, name, loss, acc)
         if name=='test' and save_predictions:
-            if data_attributes['classification']:
+            if data_attributes['classification']=='classification':
                 proba_preds = np.concatenate([p.detach().cpu().numpy()
                                               for p in all_preds], axis=0)
                 preds = np.concatenate([softmax(p).detach().cpu().numpy()

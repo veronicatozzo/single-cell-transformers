@@ -20,6 +20,13 @@ def seed_worker(worker_id):
     np.random.seed(worker_seed)
     random.seed(worker_seed)
     
+    # Reset h5 file handle so each worker opens its own
+    worker_info = torch.utils.data.get_worker_info()
+    if worker_info is not None:
+        dataset = worker_info.dataset
+        if hasattr(dataset, '_file'):
+            dataset._file = None
+    
     
 def get_splits_to_evaluate(evaluate, evaluate_only):
     to_check = evaluate_only if evaluate_only else evaluate

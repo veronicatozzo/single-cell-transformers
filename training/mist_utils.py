@@ -18,7 +18,6 @@ def mist_epoch(model, inputs, criterion,
     
     x, y, lengths = x.type(dtype).to(device), y.type(dtype).to(device), lengths.to(device)
     preds = model(x, lengths, aux)
-
     preds = preds.reshape(x.shape[0], n_outputs)
 
     if classification:

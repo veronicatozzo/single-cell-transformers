@@ -31,6 +31,9 @@ if __name__ == "__main__":
     parser.add_argument("--transfer_learning", default=0, type=int, 
                        help="it starts from a pretrained model, it requires --model_file to be passed")
     
+    parser.add_argument("--batch_size", default=64, type=int, 
+                       help="batch_size to use for training, it defaults to 64 by using accumulation steps")
+    
     parser.add_argument("--model_file", default="", type=str, 
                        help="path to a .pt file containing model weights")
     
@@ -70,19 +73,20 @@ if __name__ == "__main__":
     # default batch size is 64 
     train, val, test, data_attributes = load_h5_dataset(args.h5_file)
     train_loader = get_data_loader(train, seed_worker,
-                               batch_size=64, #could be passed as argument 
+                               batch_size=args.batch_size,
                                generator=g, shuffle=True)
     val_loader = get_data_loader(val, seed_worker,
-                             batch_size=64, #could be passed as argument 
+                             batch_size=args.batch_size,
                              generator=g, shuffle=False)
     test_loader = get_data_loader(test, seed_worker,
-                              batch_size=64, #could be passed as argument 
+                              batch_size=args.batch_size,
                               generator=g, shuffle=False)
     # Declare model....
     # ---------------------------------------------------------
     # default 2 encoding layers, 3 decoding layers, 
     #            128 hidden units and setnorm 
     torch.manual_seed(SEED)
+    print(data_attributes['n_outputs'])
     model = MIST(n_inputs=data_attributes['n_dim'], 
                  n_outputs=data_attributes['n_outputs'],
                  n_dist=data_attributes['n_dist'],
