@@ -8,10 +8,15 @@ If you use this code, please cite the paper: Transformer-based artificial intell
 
 This software was developed and tested on a HPC cluster using the following specifications: GPU 24GB VRAM; System RAM: 100GB; OS-Red Hat Enterprise Linux 9.7; KernelLinux x86_64; CUDA Version13.0;Python Version3.10+; see requirements.txt for dependencies. 
 
+## Reproducing the manuscript results
+The h5 datasets and trained weights are available at https://huggingface.co/datasets/veronicatozzo/MIST-single-cell-CBC-data and https://huggingface.co/veronicatozzo/MIST-single-cell-CBC-models. Skip step 1 and start at step 2 with the provided h5 files. To evaluate the trained models without retraining, use --evaluate_only with --model_file. The default architecture is the one used in the manuscript, so no code changes are needed.
+
+
 
 # Pipeline 
 
-## 1. Create single-cell dataset from raw data 
+## 1. (Optional) Create single-cell dataset from raw data 
+This step is not needed to reproduce the manuscript results. To reproduce them, go directly to step 2. Follow this step only if you want to build a dataset with the same structure from your own single-cell data.
  
 ```
     python3 1_create_dataset.py \
@@ -22,7 +27,7 @@ This software was developed and tested on a HPC cluster using the following spec
         --covariates age,sex,PLTCount \
         --h5_data_dir <path/to/dataset/directory>
 ```
-**NOTE:** This step might require some coding to change the logic in `DatasetCreator` in `dataset_creation.py` and related utility funtions. This is tailored to a specific filesystem structure and single-cell hematological data. Alternatively replace this step entirely with a new step that creates an h5 file with this structure.  
+**NOTE:** This code is a template written for our filesystem structure and single-cell hematological data. To use it with your own data, you will need to adapt the logic in `DatasetCreator` (in `dataset_creation.py`) and the related utility functions. Alternatively, you can create the h5 file with your own code, as long as it follows the structure below.
 
 Toy example: 
     ```
@@ -70,11 +75,15 @@ This will create a file `/home/h5_files/HCT_index_file_rbc,plt,perox,basos_5000_
      --log wandb # if you want to use a logger for your training 
 ```
 
-**NOTE:**  This script assumes that the default model is used. The default model has 2 encoding layers, 3 decoding layers, 128 hidden units and set norm. In case of different specifics the script needs to be updated to take these parameters in input or the parameters need to be hard-coded in the file. If you want to use a pre-trained model, use --transfer_learning and --model_file to pass the weights. Currently it re-trains the whole model, no logic on freezing layer is available. 
+**NOTE: No code changes are needed to reproduce the manuscript results.** The script uses the model configuration from the manuscript by default: 2 encoding layers, 3 decoding layers, 128 hidden units, and set norm.
 
-By default, once the model it's trained, it evaluates on train and test, if you also want to evaluate in validation specify the paramter --evaluate train,val,test or any combination of these splits. 
+- *Using the provided weights:* To reproduce the results without retraining, see Evaluate only.
+- *Optional: using a different architecture.* Layer counts, hidden units, and normalization are not currently command-line arguments. To change them, edit the values in 2_train_MIST.py.
+- *Optional: fine-tuning on your own data.* To start training from existing weights, use --transfer_learning and --model_file <path/to/model/weights>. This updates all model weights; freezing layers is not currently supported.
 
-The parameters --save_predictions also saved each predicted outcomes for the test split. 
+By default, once the model is trained, it is evaluated on the train and test splits. To also evaluate on validation, specify --evaluate train,val,test, or any combination of these splits.
+
+Use --save_predictions to save the predicted outcomes for the test split.
 
 
 ##### Evaluate only
